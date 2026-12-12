@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>뮤즈 아바타 자랑</title>
+<meta name="description" content="내 뮤즈 아바타를 자랑하고, 마음에 드는 아바타에 하트를 눌러주세요. 전체 랭킹으로 가장 사랑받는 아바타를 확인하세요.">
+<meta property="og:title" content="뮤즈 아바타 자랑">
+<meta property="og:description" content="Muse 아바타 갤러리 & 전체 랭킹">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root{
+    --bg:#ffffff; --ink:#111111; --muted:#767676; --faint:#a8a8a8;
+    --line:#ececec; --soft:#f7f7f7; --heart:#ff2d55; --radius:16px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.5;letter-spacing:-0.01em;
+  }
+  button{font-family:inherit;cursor:pointer;background:none;border:none;color:inherit}
+  input,select,textarea{font-family:inherit;font-size:15px;color:var(--ink)}
+  img{display:block}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+
+  header{
+    position:sticky;top:0;z-index:40;
+    background:rgba(255,255,255,.92);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .header-in{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .logo{font-size:19px;font-weight:800;letter-spacing:-0.03em}
+  .btn-upload{
+    background:var(--ink);color:#fff;font-size:14px;font-weight:700;
+    padding:9px 16px;border-radius:999px;transition:opacity .15s;
+  }
+  .btn-upload:hover{opacity:.82}
+
+  .hero{padding:52px 0 8px}
+  .hero h1{font-size:clamp(28px,5vw,42px);font-weight:800;letter-spacing:-0.04em;line-height:1.18}
+  .hero p{margin-top:12px;color:var(--muted);font-size:16px;max-width:520px}
+  .hero .count{margin-top:18px;font-size:13px;color:var(--faint);font-weight:600}
+
+  .controls{padding:26px 0 6px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .seg{display:flex;background:var(--soft);border-radius:999px;padding:3px}
+  .seg button{padding:7px 16px;border-radius:999px;font-size:14px;font-weight:600;color:var(--muted);transition:all .15s}
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+  .search{flex:1;min-width:160px;max-width:320px;margin-left:auto;position:relative}
+  .search input{
+    width:100%;padding:10px 14px 10px 36px;border:1px solid var(--line);border-radius:999px;
+    outline:none;background:#fff;transition:border-color .15s;
+  }
+  .search input:focus{border-color:#cfcfcf}
+  .search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--faint)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;padding:14px 0 4px}
+  .chip{
+    padding:7px 14px;border:1px solid var(--line);border-radius:999px;
+    font-size:13.5px;font-weight:600;color:var(--muted);transition:all .15s;background:#fff;
+  }
+  .chip:hover{border-color:#cfcfcf;color:var(--ink)}
+  .chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+</style>
+<style>
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;padding:22px 0 70px}
+  @media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr);gap:18px}}
+  @media(min-width:960px){.grid{grid-template-columns:repeat(4,1fr)}}
+  .card{
+    border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:#fff;
+    transition:transform .18s ease,box-shadow .18s ease;cursor:pointer;text-align:left;width:100%;
+  }
+  .card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(0,0,0,.07)}
+  .thumb{position:relative;aspect-ratio:1/1;background:var(--soft);overflow:hidden}
+  .thumb img{width:100%;height:100%;object-fit:cover}
+  .rank{
+    position:absolute;top:10px;left:10px;background:var(--ink);color:#fff;
+    font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;
+  }
+  .rank.r2{background:#555}.rank.r3{background:#8a8a8a}
+  .card-body{padding:13px 14px 14px}
+  .card-name{font-size:15.5px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card-meta{display:flex;align-items:center;justify-content:space-between;margin-top:3px}
+  .card-nick{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .heart-btn{
+    display:inline-flex;align-items:center;gap:5px;font-size:13.5px;font-weight:700;
+    color:var(--muted);padding:4px 2px;flex-shrink:0;transition:color .15s;
+  }
+  .heart-btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;transition:all .15s}
+  .heart-btn:hover{color:var(--heart)}
+  .heart-btn.liked{color:var(--heart)}
+  .heart-btn.liked svg{fill:var(--heart);stroke:var(--heart)}
+  .heart-btn.pop svg{animation:pop .3s ease}
+  @keyframes pop{40%{transform:scale(1.35)}}
+  .empty{grid-column:1/-1;text-align:center;padding:80px 0;color:var(--muted)}
+  .empty strong{display:block;font-size:17px;color:var(--ink);margin-bottom:6px}
+  .loading{grid-column:1/-1;text-align:center;padding:80px 0;color:var(--faint);font-size:14px}
+  footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--faint);font-size:13px}
+  footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+
+  .overlay{
+    position:fixed;inset:0;background:rgba(17,17,17,.45);z-index:60;
+    display:none;align-items:flex-end;justify-content:center;
+  }
+  .overlay.open{display:flex}
+  @media(min-width:640px){.overlay{align-items:center;padding:24px}}
+  .sheet{
+    background:#fff;width:100%;max-width:560px;max-height:92vh;overflow-y:auto;
+    border-radius:22px 22px 0 0;padding:26px 24px 30px;position:relative;animation:up .22s ease;
+  }
+  @media(min-width:640px){.sheet{border-radius:22px}}
+  @keyframes up{from{transform:translateY(16px);opacity:.6}}
+  .sheet h2{font-size:20px;font-weight:800;letter-spacing:-0.03em;margin-bottom:4px}
+  .sheet .sub{color:var(--muted);font-size:14px;margin-bottom:20px}
+  .x{
+    position:absolute;top:16px;right:16px;width:34px;height:34px;border-radius:50%;
+    background:var(--soft);display:flex;align-items:center;justify-content:center;
+    font-size:16px;color:var(--muted);z-index:2;
+  }
+  .field{margin-bottom:16px}
+  .field label{display:block;font-size:13.5px;font-weight:700;margin-bottom:7px}
+  .field label em{color:var(--faint);font-style:normal;font-weight:500}
+  .field input[type=text],.field input[type=url],.field select,.field textarea{
+    width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;
+    outline:none;background:#fff;transition:border-color .15s;appearance:none;
+  }
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:#bdbdbd}
+  .field textarea{resize:vertical;min-height:76px}
+  .drop{
+    border:1.5px dashed #d9d9d9;border-radius:14px;aspect-ratio:16/9;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+    color:var(--muted);font-size:14px;cursor:pointer;overflow:hidden;position:relative;
+    background:var(--soft);transition:border-color .15s;
+  }
+  .drop:hover{border-color:#bdbdbd}
+  .drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .drop .hint{font-size:12.5px;color:var(--faint)}
+  .btn-primary{
+    width:100%;background:var(--ink);color:#fff;font-size:15.5px;font-weight:700;
+    padding:15px;border-radius:14px;margin-top:6px;transition:opacity .15s;
+  }
+  .btn-primary:hover{opacity:.85}
+  .btn-primary:disabled{opacity:.35;cursor:default}
+  .form-err{color:var(--heart);font-size:13.5px;font-weight:600;margin-top:12px;display:none}
+
+  .detail-img{border-radius:16px;overflow:hidden;background:var(--soft);aspect-ratio:1/1;margin-bottom:18px}
+  .detail-img img{width:100%;height:100%;object-fit:cover}
+  .detail-name{font-size:22px;font-weight:800;letter-spacing:-0.03em}
+  .detail-nick{color:var(--muted);font-size:14px;margin-top:2px}
+  .detail-cat{
+    display:inline-block;margin-top:10px;padding:4px 11px;background:var(--soft);
+    border-radius:999px;font-size:12.5px;font-weight:700;color:var(--muted);
+  }
+  .detail-desc{margin-top:14px;font-size:15px;color:#333;white-space:pre-wrap;word-break:break-word}
+  .detail-actions{display:flex;gap:10px;margin-top:22px}
+  .btn-heart-lg{
+    flex:1;display:flex;align-items:center;justify-content:center;gap:7px;
+    border:1.5px solid var(--line);border-radius:14px;padding:14px;
+    font-size:15px;font-weight:800;color:var(--muted);transition:all .15s;
+  }
+  .btn-heart-lg svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2}
+  .btn-heart-lg.liked{border-color:var(--heart);color:var(--heart);background:#fff5f7}
+  .btn-heart-lg.liked svg{fill:var(--heart);stroke:var(--heart)}
+  .btn-copy{
+    flex:1;background:var(--ink);color:#fff;border-radius:14px;padding:14px;
+    font-size:15px;font-weight:700;transition:opacity .15s;
+  }
+  .btn-copy:hover{opacity:.85}
+  .toast{
+    position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);
+    background:var(--ink);color:#fff;font-size:14px;font-weight:600;
+    padding:12px 20px;border-radius:999px;z-index:80;opacity:0;pointer-events:none;
+    transition:all .25s ease;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .demo-bar{
+    background:#fff8e6;border-bottom:1px solid #f3e5bb;color:#8a6d1a;
+    font-size:13px;font-weight:600;text-align:center;padding:9px 16px;display:none;
+  }
+</style>
+</head>
+<body>
+<div class="demo-bar" id="demoBar">데모 모드예요. Supabase를 연결하면 모두에게 공유되는 진짜 갤러리가 됩니다.</div>
+<header>
+  <div class="wrap header-in">
+    <div class="logo">뮤즈 아바타 자랑</div>
+    <button class="btn-upload" id="openUpload">아바타 올리기</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>내 뮤즈 아바타,<br>자랑해봐.</h1>
+    <p>마음에 드는 아바타에 하트를 눌러주세요. 하트를 가장 많이 받은 아바타가 전체 랭킹 1위가 됩니다.</p>
+    <div class="count" id="totalCount"></div>
+  </section>
+
+  <div class="controls">
+    <div class="seg" id="sortSeg">
+      <button data-sort="rank" class="on">전체 랭킹</button>
+      <button data-sort="new">최신순</button>
+    </div>
+    <div class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="text" id="searchInput" placeholder="아바타 이름, 닉네임 검색">
+    </div>
+  </div>
+  <div class="chips" id="chips"></div>
+
+  <section class="grid" id="grid">
+    <div class="loading">아바타를 불러오는 중…</div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>뮤즈 아바타 자랑</span>
+    <span>팬이 만든 비공식 갤러리예요. Meta와 관련이 없습니다.</span>
+  </div>
+</footer>
+
+<!-- 업로드 모달 -->
+<div class="overlay" id="uploadOverlay">
+  <div class="sheet">
+    <button class="x" data-close aria-label="닫기">✕</button>
+    <h2>아바타 올리기</h2>
+    <p class="sub">아바타 스크린샷이나 이미지를 올려주세요.</p>
+    <form id="uploadForm">
+      <div class="field">
+        <label>아바타 이미지</label>
+        <div class="drop" id="drop">
+          <span id="dropText">눌러서 이미지 선택</span>
+          <span class="hint">JPG, PNG, WebP · 최대 5MB</span>
+        </div>
+        <input type="file" id="fileInput" accept="image/*" hidden>
+      </div>
+      <div class="field">
+        <label for="fName">아바타 이름</label>
+        <input type="text" id="fName" maxlength="40" placeholder="예: 시나모롤 뮤즈" required>
+      </div>
+      <div class="field">
+        <label for="fNick">닉네임</label>
+        <input type="text" id="fNick" maxlength="30" placeholder="예: 재오" required>
+      </div>
+      <div class="field">
+        <label for="fCat">카테고리</label>
+        <select id="fCat"></select>
+      </div>
+      <div class="field">
+        <label for="fDesc">소개 <em>(선택)</em></label>
+        <textarea id="fDesc" maxlength="300" placeholder="어떻게 만든 아바타인지 자랑해봐"></textarea>
+      </div>
+      <div class="field">
+        <label for="fLink">아바타 공유 링크 <em>(선택 · 다른 사람이 가져갈 수 있어요)</em></label>
+        <input type="url" id="fLink" placeholder="Muse에서 복사한 아바타 공유 링크">
+      </div>
+      <button type="submit" class="btn-primary" id="submitBtn">자랑하기</button>
+      <div class="form-err" id="formErr"></div>
+    </form>
+  </div>
+</div>
+
+<!-- 상세 모달 -->
+<div class="overlay" id="detailOverlay">
+  <div class="sheet">
+    <button class="x" data-close aria-label="닫기">✕</button>
+    <div class="detail-img"><img id="dImg" alt=""></div>
+    <div class="detail-name" id="dName"></div>
+    <div class="detail-nick" id="dNick"></div>
+    <span class="detail-cat" id="dCat"></span>
+    <p class="detail-desc" id="dDesc"></p>
+    <div class="detail-actions">
+      <button class="btn-heart-lg" id="dHeart">
+        <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span id="dHeartCount">0</span>
+      </button>
+      <button class="btn-copy" id="dCopy" style="display:none">아바타 링크 복사</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ============================================================
+   설정: Supabase 프로젝트를 만들면 아래 두 값을 채워주세요.
+   (anon key는 공개해도 되는 키예요. service_role 키는 절대 넣지 마세요.)
+   비워두면 데모 모드(이 브라우저에만 저장)로 동작합니다.
+   ============================================================ */
+const SUPABASE_URL = "";
+const SUPABASE_ANON_KEY = "";
+
+const CATEGORIES = ["전체","동물","캐릭터","애니","3D","픽셀","추상","기타"];
+const HEART_SVG = '<svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+
+const state = {
+  posts: [],          // {id,name,nickname,category,description,image_url,share_link,created_at,like_count}
+  myLikes: new Set(), // 내가 하트 누른 post id
+  sort: "rank",
+  category: "전체",
+  query: "",
+  userId: null,
+  demo: !(SUPABASE_URL && SUPABASE_ANON_KEY),
+  detailId: null,
+};
+
+let sb = null;
+if (!state.demo) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const $ = (s) => document.querySelector(s);
+const grid = $("#grid");
+
+function toast(msg){
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._timer);
+  t._timer = setTimeout(()=>t.classList.remove("show"), 2400);
+}
+function esc(s){
+  return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+/* ---------- 데이터 계층 ---------- */
+const DemoStore = {
+  KEY: "maj_demo_v1",
+  load(){
+    try { return JSON.parse(localStorage.getItem(this.KEY)) || {posts:[],likes:[]}; }
+    catch { return {posts:[],likes:[]}; }
+  },
+  save(d){ localStorage.setItem(this.KEY, JSON.stringify(d)); },
+};
+
+async function ensureAuth(){
+  if (state.demo) { state.userId = "demo-me"; return; }
+  const { data:{ session } } = await sb.auth.getSession();
+  if (session) { state.userId = session.user.id; return; }
+  const { data, error } = await sb.auth.signInAnonymously();
+  if (error) throw error;
+  state.userId = data.user.id;
+}
+
+async function fetchPosts(){
+  if (state.demo){
+    const d = DemoStore.load();
+    state.posts = d.posts.map(p => ({...p, like_count: d.likes.filter(l=>l.post_id===p.id).length}));
+    state.myLikes = new Set(d.likes.filter(l=>l.user_id===state.userId).map(l=>l.post_id));
+    return;
+  }
+  const { data, error } = await sb
+    .from("posts")
+    .select("id,name,nickname,category,description,image_url,share_link,created_at,likes(count)")
+    .order("created_at", { ascending:false })
+    .limit(500);
+  if (error) throw error;
+  state.posts = data.map(p => ({...p, like_count: p.likes?.[0]?.count ?? 0}));
+  const { data: mine, error: e2 } = await sb
+    .from("likes").select("post_id").eq("user_id", state.userId);
+  if (e2) throw e2;
+  state.myLikes = new Set(mine.map(l=>l.post_id));
+}
+
+async function toggleLike(postId){
+  const liked = state.myLikes.has(postId);
+  const post = state.posts.find(p=>p.id===postId);
+  // 낙관적 업데이트
+  if (liked){ state.myLikes.delete(postId); if(post) post.like_count--; }
+  else { state.myLikes.add(postId); if(post) post.like_count++; }
+  render();
+  syncDetailHeart();
+  try{
+    if (state.demo){
+      const d = DemoStore.load();
+      if (liked) d.likes = d.likes.filter(l=>!(l.post_id===postId && l.user_id===state.userId));
+      else d.likes.push({post_id:postId, user_id:state.userId});
+      DemoStore.save(d);
+    } else if (liked){
+      const { error } = await sb.from("likes").delete()
+        .eq("post_id", postId).eq("user_id", state.userId);
+      if (error) throw error;
+    } else {
+      const { error } = await sb.from("likes")
+        .insert({ post_id: postId, user_id: state.userId });
+      if (error) throw error;
+    }
+  }catch(e){
+    // 실패 시 되돌리기
+    if (liked){ state.myLikes.add(postId); if(post) post.like_count++; }
+    else { state.myLikes.delete(postId); if(post) post.like_count--; }
+    render(); syncDetailHeart();
+    toast("하트를 반영하지 못했어요. 다시 눌러주세요.");
+  }
+}
+
+async function createPost({ file, name, nickname, category, description, shareLink }){
+  if (state.demo){
+    const dataUrl = await fileToDataUrl(file);
+    const d = DemoStore.load();
+    d.posts.unshift({
+      id: "demo-" + Date.now(), name, nickname, category, description,
+      image_url: dataUrl, share_link: shareLink || null,
+      created_at: new Date().toISOString(),
+    });
+    DemoStore.save(d);
+    return;
+  }
+  const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g,"") || "jpg";
+  const path = `${state.userId}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
+  const { error: upErr } = await sb.storage.from("avatars").upload(path, file, { contentType: file.type });
+  if (upErr) throw upErr;
+  const { data: pub } = sb.storage.from("avatars").getPublicUrl(path);
+  const { error } = await sb.from("posts").insert({
+    user_id: state.userId, name, nickname, category, description,
+    image_url: pub.publicUrl, share_link: shareLink || null,
+  });
+  if (error) throw error;
+}
+
+function fileToDataUrl(file){
+  return new Promise((res, rej)=>{
+    const r = new FileReader();
+    r.onload = ()=>res(r.result);
+    r.onerror = rej;
+    r.readAsDataURL(file);
+  });
+}
+</script>
+<script>
+/* ---------- 렌더링 ---------- */
+function visiblePosts(){
+  let list = [...state.posts];
+  if (state.category !== "전체") list = list.filter(p=>p.category===state.category);
+  if (state.query){
+    const q = state.query.toLowerCase();
+    list = list.filter(p =>
+      p.name.toLowerCase().includes(q) || p.nickname.toLowerCase().includes(q));
+  }
+  if (state.sort === "rank"){
+    list.sort((a,b)=> b.like_count - a.like_count || new Date(b.created_at) - new Date(a.created_at));
+  } else {
+    list.sort((a,b)=> new Date(b.created_at) - new Date(a.created_at));
+  }
+  return list;
+}
+
+function render(){
+  const list = visiblePosts();
+  $("#totalCount").textContent = state.posts.length
+    ? `지금까지 ${state.posts.length}개의 아바타가 올라왔어요` : "";
+  if (!list.length){
+    grid.innerHTML = state.posts.length
+      ? `<div class="empty"><strong>찾는 아바타가 없어요</strong>검색어나 카테고리를 바꿔보세요.</div>`
+      : `<div class="empty"><strong>아직 올라온 아바타가 없어요</strong>첫 번째로 자랑해보세요.</div>`;
+    return;
+  }
+  grid.innerHTML = list.map((p, i)=>{
+    const rankBadge = (state.sort==="rank" && state.category==="전체" && !state.query && i<3)
+      ? `<span class="rank r${i+1}">${i+1}위</span>` : "";
+    const liked = state.myLikes.has(p.id) ? " liked" : "";
+    return `
+    <article class="card" data-id="${esc(p.id)}" role="button" tabindex="0">
+      <div class="thumb">${rankBadge}<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy"></div>
+      <div class="card-body">
+        <div class="card-name">${esc(p.name)}</div>
+        <div class="card-meta">
+          <span class="card-nick">${esc(p.nickname)}</span>
+          <button class="heart-btn${liked}" data-like="${esc(p.id)}" aria-label="하트">
+            ${HEART_SVG}<span>${p.like_count}</span>
+          </button>
+        </div>
+      </div>
+    </article>`;
+  }).join("");
+}
+
+function renderChips(){
+  $("#chips").innerHTML = CATEGORIES.map(c =>
+    `<button class="chip${c===state.category?" on":""}" data-cat="${c}">${c}</button>`).join("");
+  const sel = $("#fCat");
+  sel.innerHTML = CATEGORIES.slice(1).map(c=>`<option value="${c}">${c}</option>`).join("");
+}
+
+/* ---------- 상세 ---------- */
+function openDetail(id){
+  const p = state.posts.find(x=>x.id===id);
+  if (!p) return;
+  state.detailId = id;
+  $("#dImg").src = p.image_url;
+  $("#dImg").alt = p.name;
+  $("#dName").textContent = p.name;
+  $("#dNick").textContent = p.nickname;
+  $("#dCat").textContent = p.category;
+  $("#dDesc").textContent = p.description || "";
+  $("#dDesc").style.display = p.description ? "" : "none";
+  const copyBtn = $("#dCopy");
+  copyBtn.style.display = p.share_link ? "" : "none";
+  copyBtn.onclick = async ()=>{
+    try{
+      await navigator.clipboard.writeText(p.share_link);
+      toast("아바타 링크를 복사했어요");
+    }catch{
+      toast("복사에 실패했어요. 링크를 길게 눌러 복사해주세요.");
+    }
+  };
+  syncDetailHeart();
+  $("#detailOverlay").classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+function syncDetailHeart(){
+  if (!state.detailId) return;
+  const p = state.posts.find(x=>x.id===state.detailId);
+  if (!p) return;
+  $("#dHeartCount").textContent = p.like_count;
+  $("#dHeart").classList.toggle("liked", state.myLikes.has(p.id));
+}
+function closeOverlays(){
+  document.querySelectorAll(".overlay").forEach(o=>o.classList.remove("open"));
+  document.body.style.overflow = "";
+  state.detailId = null;
+}
+
+/* ---------- 이벤트 ---------- */
+grid.addEventListener("click", (e)=>{
+  const likeBtn = e.target.closest("[data-like]");
+  if (likeBtn){
+    e.stopPropagation();
+    likeBtn.classList.add("pop");
+    toggleLike(likeBtn.dataset.like);
+    return;
+  }
+  const card = e.target.closest(".card");
+  if (card) openDetail(card.dataset.id);
+});
+grid.addEventListener("keydown", (e)=>{
+  if (e.key !== "Enter") return;
+  const card = e.target.closest(".card");
+  if (card) openDetail(card.dataset.id);
+});
+$("#dHeart").addEventListener("click", ()=>{
+  if (state.detailId) toggleLike(state.detailId);
+});
+$("#sortSeg").addEventListener("click", (e)=>{
+  const btn = e.target.closest("[data-sort]");
+  if (!btn) return;
+  state.sort = btn.dataset.sort;
+  document.querySelectorAll("#sortSeg button").forEach(b=>b.classList.toggle("on", b===btn));
+  render();
+});
+$("#chips").addEventListener("click", (e)=>{
+  const chip = e.target.closest("[data-cat]");
+  if (!chip) return;
+  state.category = chip.dataset.cat;
+  renderChips(); render();
+});
+$("#searchInput").addEventListener("input", (e)=>{
+  state.query = e.target.value.trim();
+  render();
+});
+document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click", closeOverlays));
+document.querySelectorAll(".overlay").forEach(o=>{
+  o.addEventListener("click", (e)=>{ if (e.target===o) closeOverlays(); });
+});
+document.addEventListener("keydown", (e)=>{ if (e.key==="Escape") closeOverlays(); });
+</script>
+<script>
+/* ---------- 업로드 ---------- */
+let pickedFile = null;
+const drop = $("#drop"), fileInput = $("#fileInput");
+
+$("#openUpload").addEventListener("click", ()=>{
+  $("#uploadOverlay").classList.add("open");
+  document.body.style.overflow = "hidden";
+  const savedNick = localStorage.getItem("maj_nickname");
+  if (savedNick && !$("#fNick").value) $("#fNick").value = savedNick;
+});
+drop.addEventListener("click", ()=>fileInput.click());
+fileInput.addEventListener("change", ()=>{
+  const f = fileInput.files[0];
+  if (!f) return;
+  if (!f.type.startsWith("image/")){ toast("이미지 파일만 올릴 수 있어요"); return; }
+  if (f.size > 5 * 1024 * 1024){ toast("이미지는 5MB 이하만 올릴 수 있어요"); return; }
+  pickedFile = f;
+  const url = URL.createObjectURL(f);
+  drop.innerHTML = `<img src="${url}" alt="선택한 아바타">`;
+});
+
+$("#uploadForm").addEventListener("submit", async (e)=>{
+  e.preventDefault();
+  const err = $("#formErr");
+  err.style.display = "none";
+  const name = $("#fName").value.trim();
+  const nickname = $("#fNick").value.trim();
+  const category = $("#fCat").value;
+  const description = $("#fDesc").value.trim();
+  const shareLink = $("#fLink").value.trim();
+  if (!pickedFile){ err.textContent = "아바타 이미지를 선택해주세요."; err.style.display = "block"; return; }
+  if (!name || !nickname){ err.textContent = "아바타 이름과 닉네임을 입력해주세요."; err.style.display = "block"; return; }
+  if (shareLink && !/^https?:\/\//i.test(shareLink)){
+    err.textContent = "공유 링크는 https:// 로 시작해야 해요."; err.style.display = "block"; return;
+  }
+  const btn = $("#submitBtn");
+  btn.disabled = true; btn.textContent = "올리는 중…";
+  try{
+    await createPost({ file: pickedFile, name, nickname, category, description, shareLink });
+    localStorage.setItem("maj_nickname", nickname);
+    await fetchPosts();
+    state.sort = "new";
+    document.querySelectorAll("#sortSeg button").forEach(b=>b.classList.toggle("on", b.dataset.sort==="new"));
+    render();
+    closeOverlays();
+    toast("아바타를 올렸어요");
+    // 폼 초기화
+    e.target.reset(); pickedFile = null; fileInput.value = "";
+    drop.innerHTML = `<span id="dropText">눌러서 이미지 선택</span><span class="hint">JPG, PNG, WebP · 최대 5MB</span>`;
+    renderChips();
+  }catch(ex){
+    console.error(ex);
+    err.textContent = "업로드에 실패했어요. 잠시 후 다시 시도해주세요.";
+    err.style.display = "block";
+  }finally{
+    btn.disabled = false; btn.textContent = "자랑하기";
+  }
+});
+
+/* ---------- 시작 ---------- */
+(async function init(){
+  renderChips();
+  if (state.demo) $("#demoBar").style.display = "block";
+  try{
+    await ensureAuth();
+    await fetchPosts();
+    render();
+  }catch(ex){
+    console.error(ex);
+    grid.innerHTML = `<div class="empty"><strong>아바타를 불러오지 못했어요</strong>새로고침 해주세요.</div>`;
+  }
+})();
+</script>
+</body>
+</html>
